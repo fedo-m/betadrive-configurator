@@ -842,18 +842,25 @@ const appliedMinSliderValue = computed(() => {
     return appliedMotorMincommand.value;
 });
 
-const zeroThrottleValue = computed(() =>
-    computeZeroThrottleValue(
+const zeroThrottleValue = computed(() => {
+    // CAR uses a bidirectional PWM drive: 1500 µs is neutral, not the
+    // conventional disarmed PWM minimum of 1000 µs. Keep this true even if
+    // the target reports the 3D feature state late during tab initialisation.
+    if (isCarMixer.value) {
+        return computeZeroThrottleValue(true, false, appliedMotor3dNeutral.value, 1500);
+    }
+
+    return computeZeroThrottleValue(
         appliedIs3dEnabled.value,
         appliedIsDigitalProtocol.value,
         appliedMotor3dNeutral.value,
         appliedMinSliderValue.value,
-    ),
-);
+    );
+});
 
 // Initialize motor testing with safety features
 const { motorsTestingEnabled, motorValues, masterValue, slidersDisabled, sendMotorCommand, stopAllMotors } =
-    useMotorTesting(configHasChanged, showWarningDialog, digitalProtocolConfigured, zeroThrottleValue);
+    useMotorTesting(configHasChanged, showWarningDialog, digitalProtocolConfigured, zeroThrottleValue, isCarMixer);
 
 // Initialize configuration tracking
 const { setupConfigWatchers } = useMotorConfiguration(motorsState, motorsTestingEnabled, () => {

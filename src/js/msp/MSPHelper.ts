@@ -464,6 +464,20 @@ class MspHelper {
         MSP.send_message(MSPCodes.MSP_SET_RAW_RC, buffer, false);
     }
 
+    /** Drive servo outputs directly for the Servo tab test controls. */
+    setServoOutputs(values: number[]) {
+        const buffer = new MspBuffer();
+        buffer.push8(values.length);
+        for (const value of values) {
+            buffer.push16(value);
+        }
+        MSP.send_message(MSPCodes.MSP2_BETADRIVE_SET_SERVO_OUTPUT, buffer, false);
+    }
+
+    clearServoOutputs() {
+        this.setServoOutputs([]);
+    }
+
     /**
      * Send a request to read a block of data from the dataflash at the given address and pass that address and a dataview
      * of the returned data to the given callback (or null for the data if an error occured).
@@ -558,6 +572,27 @@ class MspHelper {
 
             await MSP.promise(MSPCodes.MSP_SET_SERVO_CONFIGURATION, buffer);
         }
+    }
+
+    /** Read active servo resources and firmware-owned physical labels. */
+    async getServoResources(): Promise<Array<{ index: number; pin: string | null; label: string }>> {
+        const response = await MSP.promise(MSPCodes.MSP2_BETADRIVE_GET_SERVO_RESOURCES);
+        const resources: Array<{ index: number; pin: string | null; label: string }> = [];
+        if (!response) {
+            return resources;
+        }
+
+        const data = response.data;
+        const count = data.readU8() || 0;
+        for (let i = 0; i < count; i++) {
+            const index = data.readU8();
+            const port = data.readU8();
+            const pin = data.readU8();
+            const label = this.getText(data);
+            const pinName = port === 0xff || pin === 0xff ? null : `${String.fromCharCode(65 + port)}${pin}`;
+            resources.push({ index, pin: pinName, label });
+        }
+        return resources;
     }
 
     async sendModeRanges() {

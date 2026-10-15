@@ -40,6 +40,7 @@ export function useMotorTesting(
     showWarningDialog: (message: string) => void,
     digitalProtocolConfigured?: MaybeRef<boolean>,
     zeroThrottleValue?: MaybeRef<number>,
+    carMixer?: MaybeRef<boolean>,
 ) {
     const getZeroThrottleValue = (): number => unref(zeroThrottleValue) ?? 1000;
     const fcStore = useFlightControllerStore();
@@ -180,8 +181,10 @@ export function useMotorTesting(
         masterValue.value = stopValue;
     };
 
-    // Arm state detection: fcStore.config.mode bit 0 indicates armed (matches original update_arm_status)
-    const isArmed = computed(() => bit_check(fcStore.config.mode, 0));
+    // For normal mixers, mode bit 0 is the ARM box. CAR firmware intentionally
+    // reports that box while drive permission is active, without setting the
+    // physical ARMING_FLAG(ARMED), so it must not block motor test controls.
+    const isArmed = computed(() => !unref(carMixer) && bit_check(fcStore.config.mode, 0));
 
     // Sliders disabled when not testing or when armed via RC (matches original setSlidersEnabled)
     const slidersDisabled = computed(() => !motorsTestingEnabled.value || isArmed.value);

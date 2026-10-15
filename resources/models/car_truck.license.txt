@@ -1,6 +1,6 @@
 3D MODEL LICENSE AND ATTRIBUTION
 
-Asset filename: car_truck.glb
+Asset filename: car_truck.gltf
 Original model title: Truck
 Creator / attribution name: Poly by Google
 Source: https://poly.pizza/m/36sY8cTSgKL

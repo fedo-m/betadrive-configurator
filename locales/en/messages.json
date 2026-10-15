@@ -3151,6 +3151,15 @@
     "servosLiveMode": {
         "message": "Enable Live mode"
     },
+    "servosOutputTest": {
+        "message": "Servo output test"
+    },
+    "servosOutputTestNotice": {
+        "message": "<strong>Servo output test:</strong><br /><br />Connected servos and mechanisms will move when the sliders are changed. Secure the vehicle before enabling output control."
+    },
+    "servosEnableOutputTest": {
+        "message": "<strong>I understand the risks</strong>, the vehicle is secured - enable servo output control."
+    },
     "servosButtonSave": {
         "message": "Save"
     },

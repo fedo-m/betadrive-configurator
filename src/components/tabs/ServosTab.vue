@@ -34,7 +34,12 @@
 
                             <!-- Data rows -->
                             <template v-for="(servo, index) in servoConfigs" :key="index">
-                                <div class="text-center text-sm py-1">Servo {{ index + 1 }}</div>
+                                <div class="text-center text-sm py-1">
+                                    Servo {{ index + 1 }}
+                                    <span v-if="servoResourceText(index + 1)" class="receiver-channel-annotation">
+                                        ({{ servoResourceText(index + 1) }})
+                                    </span>
+                                </div>
                                 <UInputNumber
                                     v-model="servo.min"
                                     :min="500"
@@ -90,6 +95,41 @@
                     <div class="flex items-center gap-2 mt-3">
                         <USwitch v-model="liveMode" size="xs" />
                         <span class="text-sm">{{ $t("servosLiveMode") }}</span>
+                    </div>
+                </UiBox>
+
+                <UiBox :title="$t('servosOutputTest')" type="neutral" collapsible>
+                    <div class="p-3 border border-red-500/30 rounded-md bg-red-500/5">
+                        <p class="text-sm mb-2" v-html="$t('servosOutputTestNotice')"></p>
+                        <SettingRow :label="$t('servosEnableOutputTest')" fullWidth>
+                            <USwitch v-model="servoTestEnabled" :disabled="isArmed" size="xs" />
+                        </SettingRow>
+                    </div>
+
+                    <div v-if="servoTestEnabled" class="mt-4">
+                        <div class="grid grid-cols-8 gap-2 mb-1">
+                            <div
+                                v-for="i in 8"
+                                :key="`live-title-${i}`"
+                                class="text-center text-xs font-bold"
+                            >
+                                {{ i }}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-8 gap-2">
+                            <div v-for="i in 8" :key="`live-slider-${i}`" class="flex flex-col items-center gap-1">
+                                <USlider
+                                    orientation="vertical"
+                                    :min="500"
+                                    :max="2500"
+                                    :model-value="servoTestValues[i - 1]"
+                                    tooltip
+                                    class="h-24"
+                                    @update:model-value="onServoTestValueUpdate(i - 1, $event)"
+                                />
+                                <span class="text-[10px] tabular-nums">{{ servoTestValues[i - 1] }}</span>
+                            </div>
+                        </div>
                     </div>
                 </UiBox>
 
@@ -151,18 +191,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from "vue";
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from "vue";
 import BaseTab from "./BaseTab.vue";
 import WikiButton from "@/components/elements/WikiButton.vue";
 import UiBox from "@/components/elements/UiBox.vue";
+import SettingRow from "@/components/elements/SettingRow.vue";
 import { useTranslation } from "i18next-vue";
 import GUI from "@/js/gui";
 import { useFlightControllerStore } from "@/stores/fc";
 import { useTimeout } from "@/composables/useTimeout";
 import { useServosData } from "@/composables/servos/useServosData";
 import { useServosSave } from "@/composables/servos/useServosSave";
+import { loadServoResources, type ServoResource } from "@/composables/servos/useServoResources";
 import { clamp } from "@/js/utils/common";
 import type { ServoConfig } from "@/stores/fc.types";
+import { mspHelper } from "@/js/msp/MSPHelper";
 
 /** The editable part of a servo's FC config. */
 type ServoEdit = Omit<ServoConfig, "reversedInputSources">;
@@ -172,9 +215,13 @@ const fcStore = useFlightControllerStore();
 
 const isSupported = ref(false);
 const liveMode = ref(false);
+const servoTestEnabled = ref(false);
 const servoConfigs = reactive<ServoEdit[]>([]);
 const servoData = reactive<number[]>([]);
+const servoResources = reactive(new Map<number, ServoResource>());
+const servoTestValues = ref<number[]>(new Array(8).fill(1500));
 const originalConfigs = ref("");
+let servoTestHeartbeat: ReturnType<typeof setInterval> | null = null;
 
 const { addTimeout } = useTimeout();
 const { loadServoConfigs, startPolling } = useServosData();
@@ -185,6 +232,59 @@ const { updateServos, saveServoConfig, isSaving } = useServosSave(marshalServoCo
 const totalChannels = computed(() => fcStore.rc?.active_channels || 8);
 const auxChannelCount = computed(() => Math.max(0, totalChannels.value - 4));
 const configHasChanged = computed(() => originalConfigs.value !== JSON.stringify(servoConfigs));
+const isArmed = computed(() => (fcStore.config.mode & 1) !== 0);
+
+function servoResourceText(servoIndex: number): string | null {
+    const resource = servoResources.get(servoIndex);
+    if (!resource) {
+        return null;
+    }
+
+    if (!resource.pin) {
+        return "NONE";
+    }
+
+    return resource.label ? `${resource.pin}; ${resource.label}` : resource.pin;
+}
+
+function sendServoTestValues() {
+    mspHelper.setServoOutputs(servoTestValues.value);
+}
+
+function onServoTestValueUpdate(servoIndex: number, value: number | number[] | undefined) {
+    const nextValue = Array.isArray(value) ? value[0] : value;
+    if (nextValue === undefined) {
+        return;
+    }
+
+    servoTestValues.value[servoIndex] = nextValue;
+    sendServoTestValues();
+}
+
+function stopServoTest() {
+    if (servoTestHeartbeat) {
+        clearInterval(servoTestHeartbeat);
+        servoTestHeartbeat = null;
+    }
+
+    servoTestValues.value.fill(1500);
+    mspHelper.clearServoOutputs();
+}
+
+watch(servoTestEnabled, (enabled) => {
+    if (enabled) {
+        sendServoTestValues();
+        servoTestHeartbeat = setInterval(sendServoTestValues, 250);
+    } else {
+        stopServoTest();
+    }
+});
+
+watch(isArmed, (armed) => {
+    if (armed && servoTestEnabled.value) {
+        servoTestEnabled.value = false;
+    }
+});
 
 // Rate options: 100% down to -100%, as {value, label} for USelect
 const rateOptions = computed(() => {
@@ -252,6 +352,9 @@ function marshalServoConfigs() {
 function updateServoData() {
     for (let i = 0; i < fcStore.servoData.length; i++) {
         servoData[i] = fcStore.servoData[i];
+        if (!servoTestEnabled.value) {
+            servoTestValues.value[i] = fcStore.servoData[i];
+        }
     }
 }
 
@@ -264,6 +367,11 @@ async function loadServoData() {
 
     try {
         await loadServoConfigs();
+        const resources = await loadServoResources();
+        servoResources.clear();
+        for (const [index, resource] of resources) {
+            servoResources.set(index, resource);
+        }
         initializeUI();
     } catch (e) {
         console.error("Failed to load servo configs", e);
@@ -304,4 +412,17 @@ function initializeUI() {
 onMounted(() => {
     loadServoData();
 });
+
+onUnmounted(() => {
+    if (servoTestEnabled.value) {
+        stopServoTest();
+    }
+});
 </script>
+
+<style scoped>
+:deep(.receiver-channel-annotation) {
+    font-size: 80%;
+    white-space: nowrap;
+}
+</style>
