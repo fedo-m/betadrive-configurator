@@ -111,6 +111,8 @@ export function useBoardSelection(params: BoardSelectionParams) {
         detectingBoard: false,
         /** Bound to USelectMenu search; used with ignore-filter to omit empty category headers */
         boardSelectSearchTerm: "",
+        /** Limit the board picker to BetaDrive car firmware targets. */
+        carCompatibleOnly: false,
     });
 
     let detectBoardTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -128,6 +130,9 @@ export function useBoardSelection(params: BoardSelectionParams) {
         const q = (state.boardSelectSearchTerm || "").trim().toLowerCase();
 
         state.boardOptions.forEach((board) => {
+            if (state.carCompatibleOnly && !board.target.endsWith("_CAR")) {
+                return;
+            }
             if (q && !board.target.toLowerCase().includes(q)) {
                 return;
             }

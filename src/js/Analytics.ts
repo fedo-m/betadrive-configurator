@@ -24,6 +24,11 @@ import { set as setConfig, get as getConfig } from "./ConfigStorage";
 import GUI from "./gui";
 import CONFIGURATOR from "./data_storage";
 
+/** Enable only when a BetaDrive analytics service is intentionally deployed. */
+export const ANALYTICS_REQUESTS_ENABLED = false;
+/** Build-time analytics service origin; an empty value has no destination. */
+export const ANALYTICS_HOST = (import.meta.env.VITE_ANALYTICS_HOST || "").replace(/\/+$/, "");
+
 export interface AnalyticsSettings {
     sessionId: string;
     userId: string;
@@ -112,7 +117,7 @@ export class Analytics {
         this.setOptOut(settings.optOut);
 
         this._settings = settings;
-        this._url = "https://analytics.betaflight.com";
+        this._url = ANALYTICS_HOST;
 
         this.EVENT_CATEGORIES = {
             APPLICATION: "Application",
@@ -124,7 +129,7 @@ export class Analytics {
     }
 
     send(name: string, properties: unknown) {
-        if (this._optOut) {
+        if (!ANALYTICS_REQUESTS_ENABLED || this._optOut || !this._url) {
             return;
         }
 

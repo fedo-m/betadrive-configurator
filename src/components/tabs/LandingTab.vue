@@ -3,63 +3,22 @@
         <div class="content_wrapper">
             <div class="content_top">
                 <div class="logowrapper">
-                    <img src="/images/bf_logo_white.svg" alt="" />
+                    <img src="/images/bd_logo_white.svg" alt="Betadrive" />
                     <div v-html="$t('defaultWelcomeIntro')"></div>
                 </div>
             </div>
-            <SponsorTile sponsor-type="landing" />
+            <section v-if="showBetaWarning" class="beta-warning-content" role="note">
+                <h2>{{ $t("betaSoftwareWarningTitle") }}</h2>
+                <div v-html="$t('betaSoftwareWarningContent')"></div>
+            </section>
             <div class="content_mid grid-row">
-                <div class="column third_left text1 grid-col col4">
-                    <div class="socialMediaParagraph">
-                        <h2 v-html="$t('defaultCommunityHead')"></h2>
-                        <div class="logoSocialMedia">
-                            <img src="/images/discord-logo-color.svg" alt="Discord" class="socialMediaLogo" />
-                        </div>
-                        <div class="socialMediaText" v-html="$t('defaultDiscordText')"></div>
-                    </div>
-                    <div class="socialMediaParagraph">
-                        <div class="logoSocialMedia">
-                            <img src="/images/reddit-logo.svg" alt="Reddit" class="socialMediaLogo" />
-                        </div>
-                        <div class="socialMediaText" v-html="$t('defaultRedditText')"></div>
-                    </div>
-                    <div class="socialMediaParagraph">
-                        <div class="logoSocialMedia">
-                            <img src="/images/flogo_RGB_HEX-1024.svg" alt="Facebook" class="socialMediaLogo" />
-                        </div>
-                        <div class="socialMediaText" v-html="$t('defaultFacebookText')"></div>
-                    </div>
-                </div>
-                <div class="column third_center text3 grid-col col4">
-                    <div class="wrap2">
-                        <h3 v-html="$t('defaultDonateHead')"></h3>
-                        <div v-html="$t('defaultDonateText')"></div>
-                        <div class="donate">
-                            <a
-                                href="https://paypal.me/betaflight"
-                                rel="noopener noreferrer"
-                                target="_blank"
-                                :title="$t('defaultDonate')"
-                            >
-                                <img src="/images/btn-donate.png" alt="Paypal" height="30" />
-                            </a>
-                        </div>
-                        <div v-html="$t('defaultDonateBottom')"></div>
-                    </div>
-                </div>
-                <div class="column third_right text2 list grid-col col4">
-                    <div class="wrap">
-                        <h2 v-html="$t('defaultContributingHead')"></h2>
-                        <div v-html="$t('defaultContributingText')"></div>
-                    </div>
-                </div>
                 <div class="column third_left text1 grid-col col4">
                     <div class="wrap">
                         <h2 v-html="$t('statisticsDisclaimerHead')"></h2>
                         <div class="statsCollection" v-html="$t('statisticsDisclaimer')"></div>
                     </div>
                 </div>
-                <div class="column third_center text2 grid-col col4">
+                <div class="column third_center text2 list grid-col col4">
                     <div class="wrap">
                         <h2 v-html="$t('defaultSoftwareHead')"></h2>
                         <div v-html="$t('defaultSoftwareText')"></div>
@@ -93,6 +52,10 @@
                         </a>
                     </div>
                 </div>
+                <div class="origin-notice">
+                    This platform is based on
+                    <a href="https://betadrive.io/origin.html" rel="noopener noreferrer" target="_blank">Betaflight</a>.
+                </div>
             </div>
         </div>
     </BaseTab>
@@ -101,7 +64,6 @@
 <script lang="ts">
 import { defineComponent, ref, onMounted } from "vue";
 import BaseTab from "./BaseTab.vue";
-import SponsorTile from "../sponsor/SponsorTile.vue";
 import GUI from "../../js/gui";
 import { i18n } from "../../js/localization";
 
@@ -109,11 +71,11 @@ export default defineComponent({
     name: "LandingTab",
     components: {
         BaseTab,
-        SponsorTile,
     },
     setup() {
         const availableLanguages = ref(["DEFAULT", ...i18n.getLanguagesAvailables()]);
         const selectedLanguage = ref(i18n.selectedLanguage);
+        const showBetaWarning = import.meta.env.VITE_SHOW_BETA_WARNING !== "false";
 
         function changeLanguage(lang: string) {
             if (i18n.selectedLanguage !== lang) {
@@ -129,6 +91,7 @@ export default defineComponent({
         return {
             availableLanguages,
             selectedLanguage,
+            showBetaWarning,
             changeLanguage,
             i18n,
         };
@@ -140,7 +103,7 @@ export default defineComponent({
 .tab-landing {
     display: flex;
     min-height: 100%;
-    background: var(--surface-100) url(../../images/pattern_light.png);
+    background: var(--surface-100) url(../../images/bd_bg_white.png);
     background-size: 300px;
     overflow: hidden;
 }
@@ -161,6 +124,23 @@ export default defineComponent({
     margin-bottom: 15px;
 }
 
+.beta-warning-content {
+    max-width: 720px;
+    padding: 14px 18px;
+    margin: 0 auto 12px;
+    border: 1px solid var(--primary-500);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--primary-500) 15%, var(--surface-100));
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.5;
+
+    h2 {
+        margin: 0 0 6px;
+        font-size: 14px;
+    }
+}
+
 .text1,
 .text2,
 .text3 {
@@ -176,20 +156,9 @@ export default defineComponent({
     padding: 0 15px;
     margin-top: auto;
 
-    .column {
-        .wrap2 {
-            padding: 10px;
-        }
-    }
-
     h2 {
         margin-bottom: 5px;
         font-size: 13px;
-    }
-
-    h3 {
-        font-size: 12px;
-        margin-bottom: 5px;
     }
 
     :deep(.list) {
@@ -206,25 +175,6 @@ export default defineComponent({
         }
     }
 
-    .text3 {
-        .wrap2 {
-            border: 3px solid var(--surface-300);
-            border-radius: 5px;
-            min-height: 187px;
-            font-size: 11px;
-        }
-        .donate {
-            margin-top: 10px;
-            text-align: center;
-        }
-    }
-}
-
-.donate {
-    img {
-        height: 2rem;
-        display: inline-block;
-    }
 }
 
 .content_foot {
@@ -259,32 +209,6 @@ export default defineComponent({
     }
 }
 
-.socialMediaParagraph {
-    margin-bottom: 15px;
-
-    .logoSocialMedia {
-        float: inline-start;
-        width: 30px;
-
-        img {
-            height: 20px;
-            width: 20px;
-        }
-    }
-
-    .socialMediaLogo {
-        padding-top: 3px;
-    }
-
-    .socialMediaText {
-        margin-top: 0;
-        margin-inline-start: 35px;
-        display: block;
-        font-weight: normal;
-        font-size: 12px;
-    }
-}
-
 .languageSwitcher {
     margin-inline-start: auto;
     margin-inline-end: auto;
@@ -302,6 +226,7 @@ export default defineComponent({
     }
 
     a {
+        color: var(--text);
         font-weight: normal;
         white-space: nowrap;
 
@@ -311,6 +236,22 @@ export default defineComponent({
                 font-weight: normal;
             }
         }
+    }
+}
+
+.origin-notice {
+    max-width: 600px;
+    padding-top: 12px;
+    margin: 16px auto 0;
+    border-top: 1px solid var(--surface-300);
+    color: var(--text);
+    font-size: 12px;
+    opacity: 0.7;
+    text-align: center;
+
+    a {
+        color: inherit;
+        text-underline-offset: 3px;
     }
 }
 

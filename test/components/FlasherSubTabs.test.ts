@@ -29,6 +29,7 @@ function fakeBoardSelection(): BoardSelection {
             cloudBuildOptions: [],
             detectingBoard: false,
             boardSelectSearchTerm: "",
+            carCompatibleOnly: false,
         }),
         getSelectMenuItems: () => [{ label: "SPEEDYBEEF405MINI", value: "SPEEDYBEEF405MINI" }],
         populateTargetList: vi.fn(),
@@ -111,5 +112,6 @@ describe("firmware flasher sub-tabs", () => {
         expect(state.expertMode).toBe(true);
         expect(boardSelection.state.selectedBoard).toBe("SPEEDYBEEF405MINI");
         expect(onBoardChange).toHaveBeenCalledOnce();
+
     });
 });

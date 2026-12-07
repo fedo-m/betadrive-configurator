@@ -25,8 +25,7 @@ by the original creator is implied.
 
 This notice applies to the model and its associated assets, including any
 converted car_truck.gltf and accompanying buffers and textures. It does not
-change the license of BetaDrive source code or other assets.
+change the license of Betadrive source code or other assets.
 
 This is an attribution and license notice, not a replacement for the full
 license linked above.
-

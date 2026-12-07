@@ -29,7 +29,7 @@
             <div class="flex items-center gap-2">
                 <UFieldGroup class="min-w-80">
                     <USelectMenu
-                        v-model="boardSelection.state.selectedBoard"
+                        :model-value="boardSelection.state.selectedBoard"
                         v-model:search-term="boardSelection.state.boardSelectSearchTerm"
                         :items="boardSelection.getSelectMenuItems()"
                         value-key="value"
@@ -39,8 +39,18 @@
                         :virtualize="{
                             estimateSize: 28,
                         }"
-                        @update:model-value="onBoardChange"
-                    />
+                        @update:model-value="onBoardMenuValue"
+                    >
+                        <template #content-top>
+                            <div class="px-2 pt-2 pb-1">
+                                <UCheckbox
+                                    v-model="boardSelection.state.carCompatibleOnly"
+                                    label="car compatible only"
+                                    @click.stop
+                                />
+                            </div>
+                        </template>
+                    </USelectMenu>
                     <UButton
                         :label="$t('firmwareFlasherDetectBoardButton')"
                         color="primary"
@@ -255,7 +265,7 @@ import { injectBoardSelection, injectFlasherState, type BuildOption, type Commit
 const state = injectFlasherState();
 const boardSelection = injectBoardSelection();
 
-defineProps({
+const props = defineProps({
     onBuildTypeChange: { type: Function as PropType<() => void>, required: true },
     onBoardChange: { type: Function as PropType<() => void>, required: true },
     onDetectBoard: { type: Function as PropType<() => void>, required: true },
@@ -271,4 +281,9 @@ defineProps({
     onCommitChange: { type: Function as PropType<(value: CommitOption) => void>, required: true },
     onCommitCreate: { type: Function as PropType<(item: string) => void>, required: true },
 });
+
+const onBoardMenuValue = async (value: string | null | undefined) => {
+    boardSelection.state.selectedBoard = value;
+    await props.onBoardChange();
+};
 </script>

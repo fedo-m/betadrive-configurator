@@ -2,7 +2,7 @@
  * WARNING: This is an auto-generated file, please do not edit directly!
  *
  * Generator    : `scripts/generate-build-options.mjs`
- * Source       : https://build.betaflight.com/api/options/2026.12
+ * Source       : https://app.betadrive.io/api/options/latest
  * Input hash   : 305e9e75314878377cbadd2550bf4802
  */
 

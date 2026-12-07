@@ -94,8 +94,6 @@ export interface FlashWorkflowOptions {
     portAvailable?: boolean;
     dfuAvailable?: boolean;
     preservePreFlashingState?: () => void;
-    pauseSponsorInterval?: () => void;
-    resumeSponsorInterval?: () => void;
     enableFlashButton?: (enabled: boolean) => void;
     enableDfuExitButton?: (enabled: boolean | undefined) => void;
     enableLoadRemoteFileButton?: (enabled: boolean) => void;
@@ -555,8 +553,6 @@ export function useFirmwareFlashing(params: FirmwareFlashingParams) {
             portAvailable,
             dfuAvailable,
             preservePreFlashingState,
-            pauseSponsorInterval,
-            resumeSponsorInterval,
             enableFlashButton,
             enableDfuExitButton,
             enableLoadRemoteFileButton,
@@ -582,8 +578,6 @@ export function useFirmwareFlashing(params: FirmwareFlashingParams) {
         report("start", { firmwareType, flashOnConnect, portAvailable });
 
         preservePreFlashingState?.();
-        pauseSponsorInterval?.();
-
         enableFlashButton?.(false);
         enableDfuExitButton?.(false);
         enableLoadRemoteFileButton?.(false);
@@ -605,7 +599,6 @@ export function useFirmwareFlashing(params: FirmwareFlashingParams) {
                 saved ? FLASH_MESSAGE_TYPES?.VALID : FLASH_MESSAGE_TYPES?.INVALID,
             );
 
-            resumeSponsorInterval?.();
             enableFlashButton?.(true);
             enableLoadRemoteFileButton?.(true);
             enableLoadFileButton?.(true);
@@ -633,7 +626,6 @@ export function useFirmwareFlashing(params: FirmwareFlashingParams) {
             } finally {
                 GUI.connect_lock = false;
                 getConnectionState().endFlashing();
-                resumeSponsorInterval?.();
                 enableFlashButton?.(true);
                 enableLoadRemoteFileButton?.(true);
                 enableLoadFileButton?.(true);

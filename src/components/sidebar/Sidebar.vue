@@ -56,7 +56,7 @@
                 :class="{ 'mr-auto': !isCompact }"
             />
         </UTooltip>
-        <UserSession :is-compact="isCompact" />
+        <!-- Betadrive disables Betaflight account login until it has its own account service. -->
     </div>
     <OptionsDialog v-model="optionsOpen" />
     <LogDialog v-model="logOpen" />
@@ -65,7 +65,6 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, onUnmounted, ref, watch } from "vue";
 import { useTranslation } from "i18next-vue";
-import UserSession from "@/components/user-session/UserSession.vue";
 import { sidebarItems } from "./sidebar_items.js";
 import { useVisibleTabs } from "./useVisibleTabs";
 import { useNavigationStore } from "@/stores/navigation";

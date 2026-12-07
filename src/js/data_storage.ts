@@ -21,6 +21,8 @@ export interface Configurator {
     cliActive: boolean;
     cliValid: boolean;
     productName: string;
+    upstreamProductName: string;
+    upstreamVersion: string;
     gitChangesetId: string;
     version: string;
     gitRevision: string;
@@ -28,6 +30,7 @@ export interface Configurator {
     latestVersionReleaseUrl: string;
 
     getDisplayVersion(): string;
+    getUpstreamDisplayVersion(): string;
     isDevVersion(): boolean;
 }
 
@@ -42,6 +45,8 @@ const CONFIGURATOR: Configurator = reactive({
     cliActive: false,
     cliValid: false,
     productName: "Betaflight App",
+    upstreamProductName: "Betaflight",
+    upstreamVersion: "",
     gitChangesetId: "unknown",
     version: "0.0.1",
     gitRevision: "norevision",
@@ -49,11 +54,16 @@ const CONFIGURATOR: Configurator = reactive({
     latestVersionReleaseUrl: "https://github.com/betaflight/betaflight-configurator/releases",
 
     getDisplayVersion(): string {
+        const productVersion = `${this.productName} ${this.version}`;
         if (this.version.indexOf(this.gitRevision) === -1) {
-            return `${this.version} (${this.gitRevision})`;
+            return `${productVersion} (${this.gitRevision})`;
         } else {
-            return `${this.version}`;
+            return productVersion;
         }
+    },
+
+    getUpstreamDisplayVersion(): string {
+        return this.upstreamVersion ? `${this.upstreamProductName} ${this.upstreamVersion}` : "";
     },
 
     isDevVersion(): boolean {

@@ -3,7 +3,6 @@
         <div class="content_wrapper">
             <div class="tab_title">{{ $t("tabFirmwareFlasher") }}</div>
             <WikiButton docUrl="firmware_flasher" />
-            <SponsorTile ref="sponsorTile" sponsor-type="flash" />
 
             <!-- Sub-tab navigation -->
             <SubtabNav :items="subtabItems" v-model="activeFlasherStep" />
@@ -143,7 +142,6 @@ import { EventBus } from "../eventBus";
 import STM32 from "../../js/protocols/webstm32";
 import { ispConnected } from "../../js/utils/connection";
 import { useFlightControllerStore } from "@/stores/fc";
-import SponsorTile from "../sponsor/SponsorTile.vue";
 import FlasherBoardBuildTab from "./firmware-flasher/FlasherBoardBuildTab.vue";
 import FlasherFlashTab from "./firmware-flasher/FlasherFlashTab.vue";
 import {
@@ -177,7 +175,6 @@ export default defineComponent({
     components: {
         BaseTab,
         WikiButton,
-        SponsorTile,
         FlasherBoardBuildTab,
         FlasherFlashTab,
         SubtabNav,
@@ -191,9 +188,6 @@ export default defineComponent({
         // Reactive state, provided to the sub-tabs below
         const state = createFlasherState();
         provide(FLASHER_STATE, state);
-
-        // Sponsor component ref
-        const sponsorTile = ref<InstanceType<typeof SponsorTile> | null>(null);
 
         // Verify board dialog refs
         const verifyBoardOpen = ref(false);
@@ -236,18 +230,10 @@ export default defineComponent({
 
         const enableLoadRemoteFileButton = (enabled: boolean) => {
             state.loadRemoteButtonDisabled = !enabled;
-            // Resume sponsor when load buttons are re-enabled
-            if (enabled) {
-                sponsorTile.value?.resume();
-            }
         };
 
         const enableLoadFileButton = (enabled: boolean) => {
             state.loadFileButtonDisabled = !enabled;
-            // Resume sponsor when load buttons are re-enabled
-            if (enabled) {
-                sponsorTile.value?.resume();
-            }
         };
 
         const enableDfuExitButton = (enabled: boolean | undefined) => {
@@ -337,7 +323,6 @@ export default defineComponent({
                 flashingMessage($t("firmwareFlasherFirmwareNotLoaded"), FLASH_MESSAGE_TYPES.NEUTRAL);
             }
 
-            sponsorTile.value?.resume();
         };
 
         const preservePreFlashingState = () => {
@@ -1063,9 +1048,6 @@ export default defineComponent({
         // Flashing methods
         const startFlashing = () => {
             const selectedBoardTarget = boardSelection.state.selectedBoard;
-
-            // Pause sponsor during flashing
-            sponsorTile.value?.pause();
 
             firmwareFlashing.startFlashing({
                 config: state.config,
@@ -1803,8 +1785,6 @@ export default defineComponent({
             cloudBuild,
             boardSelection,
             FLASH_MESSAGE_TYPES,
-            // Template refs
-            sponsorTile,
             verifyBoardOpen,
             verifyBoardContentHtml,
             unstableFirmwareOpen,

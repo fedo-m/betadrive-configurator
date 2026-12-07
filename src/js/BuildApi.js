@@ -4,9 +4,20 @@ import { get as getStorage, set as setStorage } from "./SessionStorage";
 import CONFIGURATOR from "./data_storage";
 import LoginApi from "./LoginApi";
 
+export function getBuildApiBaseUrl() {
+    const value = import.meta.env.VITE_BUILD_API_URL;
+    if (!value) {
+        throw new Error("VITE_BUILD_API_URL must be configured for the BetaDrive build API");
+    }
+
+    // Every endpoint below includes its own `/api/...` prefix. Accept an origin or an
+    // accidentally configured `/api` endpoint without producing `/api/api/...` requests.
+    return value.replace(/\/+$/, "").replace(/\/api$/, "");
+}
+
 export default class BuildApi {
     constructor(loginApi = new LoginApi()) {
-        this._url = "https://build.betaflight.com";
+        this._url = getBuildApiBaseUrl();
         this._cacheExpirationPeriod = 3600 * 1000;
         this._loginApi = loginApi;
     }
@@ -235,8 +246,4 @@ export default class BuildApi {
         }
     }
 
-    async loadSponsorTile(mode, page) {
-        const url = `${this._url}/api/app/sponsors/${mode}/${page}`;
-        return await this.fetchText(url);
-    }
 }

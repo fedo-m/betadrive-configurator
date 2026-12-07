@@ -14,7 +14,6 @@ import { switchTab } from "./tab_switch.js";
 import * as THREE from "three";
 import NotificationManager from "./utils/notifications.js";
 import { Capacitor } from "@capacitor/core";
-import loginManager from "./LoginManager.js";
 import { enableDevelopmentOptions } from "./utils/developmentOptions.js";
 import { loadDeviceFilters } from "./protocols/devices";
 import {
@@ -28,7 +27,6 @@ import { pinia } from "./pinia_instance.js";
 import { useNavigationStore } from "../stores/navigation.js";
 import { useDialogStore } from "../stores/dialog.js";
 import { MspCancelledError } from "./msp/mspErrors";
-import { isDeleteAccountPath, requestDeleteAccountFocus } from "./utils/deleteAccountLink";
 
 window.addEventListener("unhandledrejection", (event) => {
     if (event.reason instanceof MspCancelledError) {
@@ -61,6 +59,9 @@ function readConfiguratorVersionMetadata() {
     // These are injected by vite. Check for undefined is needed to prevent race conditions
     CONFIGURATOR.productName = typeof __APP_PRODUCTNAME__ !== "undefined" ? __APP_PRODUCTNAME__ : "Betaflight App";
     CONFIGURATOR.version = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.0.0";
+    CONFIGURATOR.upstreamProductName =
+        typeof __APP_UPSTREAM_PRODUCTNAME__ !== "undefined" ? __APP_UPSTREAM_PRODUCTNAME__ : "Betaflight";
+    CONFIGURATOR.upstreamVersion = typeof __APP_UPSTREAM_VERSION__ !== "undefined" ? __APP_UPSTREAM_VERSION__ : "";
     CONFIGURATOR.gitRevision = typeof __APP_REVISION__ !== "undefined" ? __APP_REVISION__ : "unknown";
 }
 
@@ -174,28 +175,12 @@ function appReady() {
     }
 }
 
-async function openDeleteAccountFromLink() {
-    try {
-        window.history.replaceState(null, "", `/${window.location.search}${window.location.hash}`);
-    } catch (error) {
-        console.warn("Could not strip delete account link from URL:", error);
-    }
-
-    requestDeleteAccountFocus();
-    switchTab("user_profile", { mode: "loggedin" });
-
-    if (!(await loginManager.isUserLoggedIn())) {
-        loginManager.showLoginDialog();
-    }
-}
-
 //Process to execute to real start the app
 async function startProcess() {
     // translate to user-selected language
     i18n.localizePage();
 
-    // Initialize login manager
-    await loginManager.initialize();
+    // Betadrive deliberately does not initialize Betaflight login or user-service requests.
 
     gui_log(i18n.getMessage("infoVersionOs", { operatingSystem: GUI.operating_system }));
     gui_log(i18n.getMessage("infoVersionConfigurator", { configuratorVersion: CONFIGURATOR.getDisplayVersion() }));
@@ -251,13 +236,8 @@ async function startProcess() {
     loadUiScale();
 
     // Kick off initial tab — sidebar handles subsequent clicks reactively.
-    if (isDeleteAccountPath(window.location.pathname)) {
-        openDeleteAccountFromLink().catch((err) => {
-            console.warn("Failed to open account deletion from link:", err);
-        });
-    } else {
-        switchTab("landing", { mode: "disconnected" });
-    }
+    // Betadrive disables the Betaflight account-deletion deep link with the rest of account login.
+    switchTab("landing", { mode: "disconnected" });
 
     // The phone/tablet shell only. A narrow desktop or browser window is still the desktop
     // experience, so width alone must not opt anything in here.

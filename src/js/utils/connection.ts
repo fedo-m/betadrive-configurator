@@ -23,7 +23,7 @@ import { get as getConfig } from "../ConfigStorage";
 
 /**
  * Whether the app may reach the internet for optional work — build server queries, preset
- * downloads, sponsor tiles, IP geolocation.
+ * downloads and IP geolocation.
  *
  * Two independent conditions: the browser has to report itself online, and the user must not have
  * ticked "Disable internet access (for metered or slow connections)". The preference is a plain

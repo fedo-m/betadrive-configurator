@@ -22,7 +22,6 @@
 import { computed, inject, type ComputedRef } from "vue";
 import { sidebarItems, isItemVisible } from "./sidebar_items.js";
 import { useConnectionStore } from "@/stores/connection";
-import { useAuthStore } from "@/stores/auth";
 import { useFlightControllerStore } from "@/stores/fc";
 import GUI from "@/js/gui.js";
 import type { BetaflightModel } from "../init";
@@ -40,7 +39,6 @@ type SidebarItem = (typeof sidebarItems)[number];
  */
 export function useVisibleTabs(): ComputedRef<SidebarItem[]> {
     const connectionStore = useConnectionStore();
-    const authStore = useAuthStore();
     const fcStore = useFlightControllerStore();
     const betaflightModel = inject<Partial<BetaflightModel> | null>("betaflightModel", null);
 
@@ -53,8 +51,6 @@ export function useVisibleTabs(): ComputedRef<SidebarItem[]> {
                 return !!connectionStore.connectionValid;
             case "shared":
                 return true;
-            case "loggedin":
-                return authStore.isLoggedIn;
             default:
                 return false;
         }
@@ -70,7 +66,7 @@ export function useVisibleTabs(): ComputedRef<SidebarItem[]> {
     });
 
     const isAllowed = (item: SidebarItem) => {
-        if (item.mode === "loggedin" || item.mode === "shared") {
+        if (item.mode === "shared") {
             return true;
         }
         return GUI.allowedTabs.includes(item.tab ?? item.key);

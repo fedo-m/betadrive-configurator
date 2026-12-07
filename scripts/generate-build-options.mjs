@@ -1,5 +1,5 @@
 /*
- * Generate src/js/build_options.js from the Betaflight cloud build API.
+ * Generate src/js/build_options.js from the configured BetaDrive build API.
  *
  * This mirrors the firmware's `src/utils/make-build-info.py`, which generates
  * `src/main/msp/msp_build_info.{c,h}` from the same endpoint. The two tables
@@ -9,9 +9,9 @@
  * Usage:
  *   node scripts/generate-build-options.mjs [<version>|<url>] [--out <path>]
  *
- *   <version>      Release version served by the options API (default: 2026.12).
- *                  Expanded to https://build.betaflight.com/api/options/<version>.
- *   <url>          A full http(s) URL, used verbatim instead of the default endpoint.
+ *   <version>      Release version served by the options API (default: latest).
+ *                  Expanded using BETADRIVE_BUILD_API_URL.
+ *   <url>          A full http(s) URL, used verbatim instead of the configured endpoint.
  *   --out <path>   Output file (default: src/js/build_options.js).
  *
  * The "Input hash" recorded in the generated header is the md5 of python's
@@ -26,12 +26,19 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, "..");
 
-const DEFAULT_VERSION = "2026.12";
+const DEFAULT_VERSION = "latest";
 const DEFAULT_OUT = "src/js/build_options.js";
-const ENDPOINT_BASE = "https://build.betaflight.com/api/options";
 const FETCH_TIMEOUT_MS = 10000;
 
 const ALLOWED_FLAGS = new Set(["out"]);
+
+function endpointBase() {
+    const value = process.env.BETADRIVE_BUILD_API_URL;
+    if (!value) {
+        throw new Error("BETADRIVE_BUILD_API_URL must be configured to generate build options");
+    }
+    return `${value.replace(/\/+$/, "").replace(/\/api$/, "")}/api/options`;
+}
 
 function parseArgs(argv) {
     const args = {};
@@ -65,7 +72,7 @@ function endpointUrl(target) {
     if (/^https?:\/\//i.test(version)) {
         return version;
     }
-    return `${ENDPOINT_BASE}/${version}`;
+    return `${endpointBase()}/${version}`;
 }
 
 const JSON_STRING_ESCAPES = {

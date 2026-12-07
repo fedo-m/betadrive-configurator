@@ -20,6 +20,7 @@
  */
 
 import { reactive, onScopeDispose } from "vue";
+import { getBuildApiBaseUrl } from "@/js/BuildApi";
 import type { TargetDetail } from "@/components/tabs/firmware-flasher/flasherState";
 import type { FlashMessageTypes } from "./useFirmwareFlashing";
 
@@ -193,7 +194,7 @@ export function useCloudBuild(params: CloudBuildParams) {
             return;
         }
 
-        const logUrl = `https://build.betaflight.com/api/builds/${response.key}/log`;
+        const logUrl = `${getBuildApiBaseUrl()}/api/builds/${response.key}/log`;
         state.cloudTargetLogText = $t(`firmwareFlasherCloudBuildLogUrl`);
         state.cloudTargetLogUrl = logUrl;
         state.cloudTargetStatusText = $t(`firmwareFlasherCloudBuildSuccess${suffix}`);
@@ -308,7 +309,7 @@ export function useCloudBuild(params: CloudBuildParams) {
             suffix = "Cancel";
         }
 
-        const logUrl = `https://build.betaflight.com/api/builds/${response.key}/log`;
+        const logUrl = `${getBuildApiBaseUrl()}/api/builds/${response.key}/log`;
         setCloudBuildLogLink($t(`firmwareFlasherCloudBuildLogUrl`), logUrl);
         updateCloudBuildStatus($t(`firmwareFlasherCloudBuildFail${suffix}`), 0);
         enableLoadRemoteFileButton(true);

@@ -47,8 +47,7 @@ export const sidebarItems = [
 
     { key: "log", mode: "shared", i18n: "tabLog", icon: "i-lucide-file-text", expert: true, hideInSidebar: true },
 
-    { key: "backups", mode: "loggedin", i18n: "tabBackups", icon: "i-lucide-database", hideInSidebar: true },
-    { key: "user_profile", mode: "loggedin", i18n: "tabUserProfile", icon: "i-lucide-user", hideInSidebar: true },
+    // Betadrive account and cloud-backup tabs are disabled until backed by a Betadrive service.
 ];
 
 export function isItemVisible(item, ctx) {

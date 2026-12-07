@@ -3,10 +3,14 @@
         <div class="app-wrapper">
             <div id="background" v-if="isMobileSidebarOpen" aria-hidden="true" @click="isRevealed = false"></div>
             <div id="side_menu_swipe"></div>
+            <aside v-if="showBetaWarning" class="beta-warning-banner" role="note">
+                <strong>{{ $t("betaSoftwareWarningTitle") }}:</strong>
+                {{ $t("betaSoftwareWarningBanner") }}
+            </aside>
             <div v-if="isLandingTab" class="mobile-topbar" :class="{ 'mobile-topbar--hidden': topbarHidden }">
                 <div class="mobile-topbar__logo" :title="logoTooltip" aria-hidden="true"></div>
             </div>
-            <UserSession is-compact class="floating-account" />
+            <!-- Betadrive disables Betaflight account login until it has its own account service. -->
             <div id="tab-content-container" :class="{ 'has-mobile-topbar': isLandingTab }">
                 <div class="tab_container" :class="{ reveal: isMobileSidebarOpen }">
                     <betaflight-logo
@@ -41,6 +45,7 @@
                 :cpu-load="fcStore.config.cpuload"
                 :cpu-temperature="fcStore.config.cpuTemp"
                 :configurator-version="CONFIGURATOR.getDisplayVersion()"
+                :configurator-upstream-version="CONFIGURATOR.getUpstreamDisplayVersion()"
                 :firmware-version="fcStore.config.flightControllerVersion"
                 :firmware-target="fcStore.config.hardwareName"
             ></status-bar>
@@ -113,6 +118,7 @@ const CONNECTION = computed(() => currentVm()?.CONNECTION ?? connectionFallback)
 // Nuxt UI needs its own locale to pick up the text direction and translate its built-in
 // strings; without it every element renders LTR and in English (see issue #5482).
 const uiLocale = useUiLocale();
+const showBetaWarning = import.meta.env.VITE_SHOW_BETA_WARNING !== "false";
 
 const activeTabInstance = ref(null);
 
@@ -254,6 +260,16 @@ watch(
     min-height: 0; /* Allow flex children to shrink below content size */
 }
 
+.beta-warning-banner {
+    flex: none;
+    padding: 0.5rem 1rem;
+    background: var(--primary-500);
+    color: #000;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+}
+
 /* Legacy cache node is required by some code paths but should never be visible in Vue UI */
 #cache {
     display: none;
@@ -321,13 +337,13 @@ watch(
     flex: 1;
     min-width: 0;
     height: 2.5rem;
-    background-image: url(./images/bf_logo_white.svg);
+    background-image: url(./images/bd_logo_white.svg);
     background-repeat: no-repeat;
     background-position: center;
     background-size: auto 100%;
 }
 .dark .mobile-topbar__logo {
-    background-image: url(./images/bf_logo_black.svg);
+    background-image: url(./images/bd_logo_black.svg);
 }
 body.mobile-app-shell {
     @media all and (max-width: 575px), all and (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {

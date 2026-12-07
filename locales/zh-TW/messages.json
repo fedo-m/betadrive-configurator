@@ -28,6 +28,14 @@
     "noticeTitle": {
         "message": "注意"
     },
+    "pwaOnNeedRefreshTitle": {
+        "message": "需要更新應用程式",
+        "description": "Title of the window that appears when the app needs to be refreshed to get the latest changes"
+    },
+    "pwaOnNeedRefreshText": {
+        "message": "您需要重新整理頁面以取得最新變更。現在重新整理會重新載入頁面，您將失去所有未儲存的變更，且會中止任何進行中的操作。<br><br>您要現在重新整理嗎？您也可以關閉此訊息，稍後再手動重新整理頁面。",
+        "description": "Text of the window that appears when the app needs to be refreshed to get the latest changes"
+    },
     "storageDeviceNotReady": {
         "message": "存儲設備沒有準備就緒。如果是 MicroSD 卡，請確保它已被飛控正確識別。"
     },

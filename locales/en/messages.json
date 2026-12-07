@@ -25,6 +25,15 @@
     "warningTitle": {
         "message": "Warning"
     },
+    "betaSoftwareWarningTitle": {
+        "message": "Beta Software Warning"
+    },
+    "betaSoftwareWarningBanner": {
+        "message": "Betadrive is experimental software provided \"AS IS\", without warranty of any kind, and is used entirely at your own risk."
+    },
+    "betaSoftwareWarningContent": {
+        "message": "Betadrive is currently in an early beta stage and is intended for experimental and development use only. The software may contain bugs, incomplete features, or unexpected behavior.<br /><br />Use at your own risk. The developers assume no responsibility for damage, loss, or other consequences resulting from its use."
+    },
     "noticeTitle": {
         "message": "Notice"
     },
@@ -928,7 +937,7 @@
         "message": "EEPROM <span class=\"message-positive\">saved</span>"
     },
     "defaultWelcomeIntro": {
-        "message": "Welcome to the <strong>Betaflight App</strong>, a utility designed to simplify updating, configuring and tuning of your flight controller."
+        "message": "Welcome to the <strong>BetaDrive App</strong>, a utility designed to simplify updating, configuring and tuning of your flight controller."
     },
     "defaultHardwareHead": {
         "message": "Hardware"
@@ -940,7 +949,7 @@
         "message": "Software"
     },
     "defaultSoftwareText": {
-        "message": "Our Blackbox log viewer is built into this app. Open the <strong>Blackbox Viewer</strong> tab to analyse your flight logs.<br /><br />Our collection of <a href=\"https://github.com/betaflight/betaflight-tx-lua-scripts/releases\" target=\"_blank\" rel=\"noopener noreferrer\">TX Lua Scripts</a> are available on GitHub.<br /><br />Our <a href=\"https://github.com/betaflight\" target=\"_blank\" rel=\"noopener noreferrer\">source code</a> for the firmware and this app can be downloaded from GitHub."
+        "message": "<ul><li><a href=\"https://betaflight.com/docs/wiki/guides/current/Black-Box-logging-and-usage\" target=\"_blank\" rel=\"noopener noreferrer\">Betaflight Blackbox Logs</a></li><li><a href=\"https://github.com/betaflight/betaflight-tx-lua-scripts/releases\" target=\"_blank\" rel=\"noopener noreferrer\">TX Lua Scripts</a></li><li><a href=\"https://github.com/betaflight\" target=\"_blank\" rel=\"noopener noreferrer\">Betaflight source code</a></li></ul>"
     },
     "defaultContributingHead": {
         "message": "Contributing"
@@ -964,7 +973,7 @@
         "message": "Your Privacy"
     },
     "statisticsDisclaimer": {
-        "message": "This Betaflight App collects anonymous usage statistics. This usage data could include the number of launches, geographical region of the users, types of flight controllers, firmware versions, usage of UI elements and tabs, etc. We collect this data in order to better understand how the App is being used and community trends. We do this to help us develop an improved UI and overall experience. Users can opt-out of data collection in the Options tab. For information about how we collect and use your data, please see our <a href=\"https://www.betaflight.com/privacy\" rel=\"noopener noreferrer\" target=\"_blank\">privacy policy</a>."
+        "message": "Betadrive does not require an account or collect usage analytics. Your controller configuration stays on your device while you configure it. If you request a custom firmware build, only the target, firmware version and selected build options are sent to the build service. Technical network logs may be processed for security and service delivery.<br /><br />You control your device permissions and locally saved data. <a href=\"https://betadrive.io/privacy.html\" rel=\"noopener noreferrer\" target=\"_blank\">Read the full Privacy Policy.</a>"
     },
     "defaultDonateHead": {
         "message": "Open Source Donations"

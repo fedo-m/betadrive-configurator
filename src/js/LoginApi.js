@@ -1,6 +1,10 @@
 import { get as getConfig, set as setConfig, remove as removeConfig } from "./ConfigStorage";
 import { startRegistration, startAuthentication, browserSupportsWebAuthn } from "@simplewebauthn/browser";
 
+// Betadrive does not use Betaflight's login or user services. Keep this disabled until
+// a Betadrive-owned replacement exists; every remote-login entry point is guarded below.
+const USER_LOGIN_ENABLED = false;
+
 export class TokenFailure extends Error {
     constructor(message = "", ...args) {
         super(message, ...args);
@@ -13,6 +17,12 @@ export default class LoginApi {
     _accessToken = null;
     _accessExpiryMs = null;
     _userToken = null;
+
+    _assertUserLoginEnabled() {
+        if (!USER_LOGIN_ENABLED) {
+            throw new Error("User login is disabled in Betadrive.");
+        }
+    }
 
     userToken() {
         if (!this._userToken) {
@@ -38,6 +48,9 @@ export default class LoginApi {
     }
 
     async accessToken() {
+        if (!USER_LOGIN_ENABLED) {
+            return false;
+        }
         if (!this._accessToken || !this._accessExpiryMs) {
             const storedToken = getConfig("accessToken");
             if (storedToken && typeof storedToken === "object") {
@@ -116,6 +129,7 @@ export default class LoginApi {
 
     /* PASSKEY Functionality */
     async createCredentialOptions(email, key) {
+        this._assertUserLoginEnabled();
         this.checkMediationSupport();
 
         const response = await fetch(`${this._url}/api/credentials/options`, {
@@ -139,6 +153,7 @@ export default class LoginApi {
     }
 
     async createCredential(key, options) {
+        this._assertUserLoginEnabled();
         try {
             // SimpleWebAuthn handles the parsing and the navigator.credentials.create call
             // It returns a JSON-compatible object automatically.
@@ -173,6 +188,7 @@ export default class LoginApi {
     }
 
     async createAssertionOptions(email) {
+        this._assertUserLoginEnabled();
         this.checkMediationSupport();
 
         const response = await fetch(`${this._url}/api/assertion/options`, {
@@ -196,6 +212,7 @@ export default class LoginApi {
     }
 
     async verifyAssertion(key, options) {
+        this._assertUserLoginEnabled();
         this.checkMediationSupport();
 
         try {
@@ -250,6 +267,9 @@ export default class LoginApi {
     }
 
     async removeCurrentToken() {
+        if (!USER_LOGIN_ENABLED) {
+            return;
+        }
         if (!this.userToken()) {
             return;
         }
@@ -266,6 +286,7 @@ export default class LoginApi {
     }
 
     async requestTemporaryPassword(email) {
+        this._assertUserLoginEnabled();
         const response = await fetch(`${this._url}/api/user/verify/${encodeURIComponent(email)}/request`, {
             method: "POST",
             headers: {
@@ -283,6 +304,7 @@ export default class LoginApi {
      * Intended for browsers where passkey authentication is unreliable.
      */
     async verifyLogin(email, code) {
+        this._assertUserLoginEnabled();
         const response = await fetch(`${this._url}/api/user/verify/${encodeURIComponent(email)}/login`, {
             method: "POST",
             headers: {
@@ -315,6 +337,9 @@ export default class LoginApi {
     }
 
     async isSignedIn() {
+        if (!USER_LOGIN_ENABLED) {
+            return false;
+        }
         try {
             return await this.checkToken();
         } catch (err) {

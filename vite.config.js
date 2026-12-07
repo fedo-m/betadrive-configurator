@@ -183,6 +183,8 @@ export default defineConfig({
     define: {
         __APP_VERSION__: JSON.stringify(pkg.version),
         __APP_PRODUCTNAME__: JSON.stringify(pkg.productName),
+        __APP_UPSTREAM_PRODUCTNAME__: JSON.stringify(pkg.upstream?.productName ?? "Betaflight"),
+        __APP_UPSTREAM_VERSION__: JSON.stringify(pkg.upstream?.version ?? ""),
         __APP_REVISION__: JSON.stringify(commitHash),
     },
     build: {

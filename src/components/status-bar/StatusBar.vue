@@ -118,7 +118,12 @@
 
                 <UIcon name="i-lucide-monitor" class="size-4" />
                 <UTooltip :text="$t('versionLabelConfigurator')">
-                    <span>{{ displayedConfiguratorVersion }}</span>
+                    <span class="configurator-version">
+                        <span v-if="displayedConfiguratorUpstreamVersion">{{ displayedConfiguratorUpstreamVersion }}</span>
+                        <span :class="{ 'configurator-version__derived': displayedConfiguratorUpstreamVersion }">
+                            <template v-if="displayedConfiguratorUpstreamVersion">└─ </template>{{ displayedConfiguratorVersion }}
+                        </span>
+                    </span>
                 </UTooltip>
             </div>
         </div>
@@ -195,6 +200,10 @@ export default defineComponent({
             default: 0,
         },
         configuratorVersion: {
+            type: String,
+            default: "",
+        },
+        configuratorUpstreamVersion: {
             type: String,
             default: "",
         },
@@ -310,6 +319,13 @@ export default defineComponent({
             return stripVersionDisplay(props.configuratorVersion);
         });
 
+        const displayedConfiguratorUpstreamVersion = computed(() => {
+            if (expertMode.value) {
+                return props.configuratorUpstreamVersion;
+            }
+            return stripVersionDisplay(props.configuratorUpstreamVersion);
+        });
+
         const displayedFirmwareVersion = computed(() => {
             if (expertMode.value) {
                 return props.firmwareVersion;
@@ -325,6 +341,7 @@ export default defineComponent({
             isConnectedToVirtual,
             displayedFirmwareTarget,
             displayedConfiguratorVersion,
+            displayedConfiguratorUpstreamVersion,
             displayedFirmwareVersion,
             formattedConnectionTime,
             analog,
@@ -355,7 +372,7 @@ export default defineComponent({
     width: 100%;
     /* Grow by the bottom safe-area inset (Android navigation bar / iOS home indicator) and pad the
        contents up by the same amount, so the row keeps a constant 2rem content box. */
-    height: calc(2.5rem + var(--bf-inset-bottom));
+    height: calc(3rem + var(--bf-inset-bottom));
     padding: 0.25rem 1rem calc(0.25rem + var(--bf-inset-bottom));
     background-color: var(--surface-100);
     line-height: 1.2;
@@ -365,6 +382,16 @@ export default defineComponent({
     &::-webkit-scrollbar {
         display: none;
     }
+}
+
+.configurator-version {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.configurator-version__derived {
+    padding-inline-start: 0.75rem;
 }
 
 .status-bar__items {

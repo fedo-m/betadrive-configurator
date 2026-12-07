@@ -319,6 +319,7 @@ import Model from "../../js/model";
 import { API_VERSION_1_45, API_VERSION_1_46, API_VERSION_1_47, API_VERSION_1_48 } from "../../js/data_storage";
 import { gui_log } from "../../js/gui_log";
 import { ispConnected } from "../../js/utils/connection";
+import { getBuildApiBaseUrl } from "../../js/BuildApi";
 import { addArrayElementsAfter, replaceArrayElement } from "../../js/utils/array";
 import { flightIndicator } from "../../../libraries/flightIndicators";
 
@@ -565,7 +566,7 @@ function process_html() {
     };
 
     const getBuildRootBaseUri = function () {
-        return `https://build.betaflight.com/api/builds/${fcStore.config.buildKey}`;
+        return `${getBuildApiBaseUrl()}/api/builds/${fcStore.config.buildKey}`;
     };
 
     const showBuildInfo = function () {

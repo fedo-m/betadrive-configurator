@@ -111,4 +111,19 @@ describe("useBoardSelection", () => {
             .flatMap((item) => (typeof item === "object" && item?.type === "label" ? [item.label] : []));
         expect(labels).toEqual(["firmwareFlasherOptionLabelVerifiedPartner", "constructor", "__proto__"]);
     });
+
+    it("limits the board picker to _CAR targets when car compatible only is enabled", async () => {
+        await boardSelection.populateTargetList([
+            { target: "SPEEDYBEEF405V4_CAR", group: "supported" },
+            { target: "SPEEDYBEEF405V4", group: "supported" },
+            { target: "MATEKF405_CAR" },
+        ]);
+        boardSelection.state.carCompatibleOnly = true;
+
+        const targets = boardSelection
+            .getSelectMenuItems()
+            .flatMap((item) => (typeof item === "object" && "value" in item ? [item.value] : []));
+
+        expect(targets).toEqual(["SPEEDYBEEF405V4_CAR", "MATEKF405_CAR"]);
+    });
 });

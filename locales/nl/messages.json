@@ -28,6 +28,14 @@
     "noticeTitle": {
         "message": "Opmerking"
     },
+    "pwaOnNeedRefreshTitle": {
+        "message": "De app moet worden vernieuwd",
+        "description": "Title of the window that appears when the app needs to be refreshed to get the latest changes"
+    },
+    "pwaOnNeedRefreshText": {
+        "message": "U moet de pagina vernieuwen om de nieuwste wijzigingen te ontvangen. Als u nu vernieuwt, wordt de pagina opnieuw geladen, gaan niet-opgeslagen wijzigingen verloren en wordt iedere bewerking die bezig is afgebroken.<br><br>Wilt u nu vernieuwen? U kunt dit bericht ook sluiten en de pagina later handmatig vernieuwen.",
+        "description": "Text of the window that appears when the app needs to be refreshed to get the latest changes"
+    },
     "storageDeviceNotReady": {
         "message": "Het opslagapparaat is niet gereed. Als je een microSD kaart gebruikt, zorg dat je flight controller hem herkent."
     },

@@ -28,6 +28,14 @@
     "noticeTitle": {
         "message": "Aviso"
     },
+    "pwaOnNeedRefreshTitle": {
+        "message": "A aplicación debe actualizarse",
+        "description": "Title of the window that appears when the app needs to be refreshed to get the latest changes"
+    },
+    "pwaOnNeedRefreshText": {
+        "message": "Debe actualizar a páxina para obter os últimos cambios. Ao facelo agora, a páxina recargarase, perderá os cambios non gardados e interromperase calquera operación en curso.<br><br>Quere actualizala agora? Tamén pode pechar esta mensaxe e actualizar a páxina manualmente máis tarde.",
+        "description": "Text of the window that appears when the app needs to be refreshed to get the latest changes"
+    },
     "dontShowAgain": {
         "message": "Non mostrar de novo"
     },

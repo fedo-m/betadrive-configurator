@@ -1,6 +1,9 @@
 import LoginApi from "./LoginApi";
 
 const DELETE_ACCOUNT_TIMEOUT_MS = 30000;
+// Betadrive does not use Betaflight's user service. Guard the shared authorization
+// boundary so profile, token, passkey, and cloud-backup methods cannot make requests.
+const USER_SERVICE_ENABLED = false;
 
 export default class UserApi {
     _url = "https://user.betaflight.com";
@@ -11,6 +14,9 @@ export default class UserApi {
     }
 
     async _authHeaders() {
+        if (!USER_SERVICE_ENABLED) {
+            throw new Error("User service is disabled in Betadrive.");
+        }
         if (!this._loginApi) {
             throw new Error("Login API is not initialized.");
         }

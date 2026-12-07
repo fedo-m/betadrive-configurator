@@ -26,8 +26,7 @@ class GuiControl {
             "firmware_flasher",
             "preflight",
             "help",
-            "user_profile",
-            "backups",
+            // Betadrive disables Betaflight account and cloud-backup tabs.
             "flight_plan",
             "autotune",
             "blackbox_viewer",

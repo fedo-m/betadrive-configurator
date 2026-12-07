@@ -28,6 +28,14 @@
     "noticeTitle": {
         "message": "Oharra"
     },
+    "pwaOnNeedRefreshTitle": {
+        "message": "Aplikazioa eguneratu behar da",
+        "description": "Title of the window that appears when the app needs to be refreshed to get the latest changes"
+    },
+    "pwaOnNeedRefreshText": {
+        "message": "Azken aldaketak jasotzeko, orria freskatu behar duzu. Orain freskatuz gero, orria berriro kargatuko da eta gorde gabeko aldaketak galduko dituzu, eta egiten ari den edozein eragiketa bertan behera utziko da.<br><br>Orain freskatu nahi duzu? Mezu hau baztertu eta orria geroago eskuz freska dezakezu.",
+        "description": "Text of the window that appears when the app needs to be refreshed to get the latest changes"
+    },
     "storageDeviceNotReady": {
         "message": "Biltegiratzeko gailua ez dago prest. MikroSD txartelaren kasuan, ziurtatu hegaldi kontroladorea behar bezala aitortzen duela."
     },

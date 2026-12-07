@@ -39,14 +39,23 @@ DarkTheme.setConfig = function (result) {
     }
 };
 
+DarkTheme.setFavicon = function (isDark) {
+    const favicon = document.getElementById("app-favicon");
+    if (favicon) {
+        favicon.setAttribute("href", isDark ? "/images/bd_ant_yellow.ico" : "/images/bd_ant_black.ico");
+    }
+};
+
 DarkTheme.applyDark = function () {
     document.documentElement.classList.add("dark");
     this.enabled = true;
+    this.setFavicon(true);
 };
 
 DarkTheme.applyNormal = function () {
     document.documentElement.classList.remove("dark");
     this.enabled = false;
+    this.setFavicon(false);
 };
 
 export function setDarkTheme(enabled) {
